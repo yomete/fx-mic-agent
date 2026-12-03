@@ -1,4 +1,4 @@
-# fx-mic-claude
+# fx-mic-agent
 
 Push-to-talk into Claude with the Teenage Engineering EP-2350 FX mic. Squeeze the handle from any app, talk, release, and the text lands in the Claude Code session working on the current project. A menu bar app does the listening.
 

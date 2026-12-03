@@ -1,9 +1,10 @@
-# fx-mic-claude
+# fx-mic-agent
 
-Push-to-talk into Claude with a Teenage Engineering EP-2350 FX mic. Squeeze the handle from any app, talk, release,
-and your words land in the Claude desktop app as your own message. No cable to the mic, no hotkeys, no waiting for a
-pause. A menu bar app on the Mac does the listening and transcription; a small script on the mic's own disk turns the
-handle and a shake into marker tones that ride the audio line.
+Push-to-talk into your AI agents with a Teenage Engineering EP-2350 FX mic. Squeeze the handle from any app, talk,
+release. By default your words land in the Claude desktop app as your own message. A dictation app such as Wispr Flow
+can type them into any app instead, or the mic can be the push-to-talk button of a voice call with Puck in Amp. No
+cable to the mic, no hotkeys, no waiting for a pause. A menu bar app on the Mac does the listening and transcription; a
+small script on the mic's own disk turns the handle and a shake into marker tones that ride the audio line.
 
 Built and tested on a MacBook Pro (M4, macOS 26) with an EP-2350 on OS 1.1.2, connected either through a TRS-to-TRRS
 adapter into the headphone jack or through a Sabrent AU-UCMA USB audio adapter. Personal project, MIT licensed.
@@ -134,13 +135,13 @@ out" signs off), add `amp/voice-call-instructions.md` to the voice call instruct
 They are complete on their own. Paste this into an Amp thread on that account:
 
 ```
-Add the text of https://github.com/yomete/fx-mic-claude/blob/main/amp/voice-call-instructions.md to my voice call
+Add the text of https://github.com/yomete/fx-mic-agent/blob/main/amp/voice-call-instructions.md to my voice call
 instructions, keeping what is already there.
 ```
 
 The `radio-protocol` skill in `amp/skills/` is optional: it gives Puck and other agents the same protocol in typed
 chats ("radio check, over"). Add it with "Add the skill at
-https://github.com/yomete/fx-mic-claude/tree/main/amp/skills/radio-protocol to my personal skills", or a workspace
+https://github.com/yomete/fx-mic-agent/tree/main/amp/skills/radio-protocol to my personal skills", or a workspace
 admin can add it to the workspace skills for everyone.
 
 ## Tools

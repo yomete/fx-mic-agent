@@ -1,6 +1,7 @@
-# fx-mic-claude: notes for Claude Code
+# fx-mic-agent: notes for coding agents
 
-This repo turns a Teenage Engineering EP-2350 FX mic into push-to-talk input for the Claude desktop app on macOS.
+This repo turns a Teenage Engineering EP-2350 FX mic into push-to-talk input on macOS: for the Claude desktop app,
+for any app through a dictation app, or for a voice call with Puck in Amp.
 If the user asks you to install or set it up, follow the runbook below. It is a Swift package (no Xcode project),
 a few Python and zsh tools, and a script that goes on the mic's own disk. Read `README.md` for the full picture.
 
