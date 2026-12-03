@@ -14,3 +14,4 @@ firmware/te/fw_*/
 # generated locally from your own mic's script by tools/build_fxmic_script.py
 firmware/fxmic/main.py
 firmware/fxmic/README.md
+xcuserdata/

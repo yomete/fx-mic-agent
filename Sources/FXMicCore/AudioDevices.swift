@@ -1,3 +1,4 @@
+#if os(macOS)
 import CoreAudio
 import Foundation
 
@@ -147,3 +148,4 @@ public enum AudioDevices {
         return value
     }
 }
+#endif

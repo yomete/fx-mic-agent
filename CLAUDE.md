@@ -79,5 +79,5 @@ When the user asks to set up radio mode or Puck calls for an Amp account:
 ## Layout
 
 `Sources/FXMicCore` (audio, tone detection, transcription), `Sources/FXMic` (menu bar app), `Sources/fxmic-cal`
-(calibration CLI), `firmware/` (mic script builder inputs and recovery UF2), `packs/` (marker sounds), `tools/`,
+(calibration CLI), `ios/` (iPhone prototype that links `FXMicCore`; `#if os(macOS)` guards the Mac-only capture files), `firmware/` (mic script builder inputs and recovery UF2), `packs/` (marker sounds), `tools/`,
 `claude/skills/fxmic` (optional inbox fallback skill), `amp/` (radio-protocol skill and voice call instructions for Puck), `PLAN.md` (engineering log with every dead end).

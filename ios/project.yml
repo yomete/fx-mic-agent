@@ -1,0 +1,34 @@
+# Generates FXMicPhone.xcodeproj: `cd ios && xcodegen`. The generated project is committed so Xcode alone is enough.
+name: FXMicPhone
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+packages:
+  fxmic:
+    path: ..
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+targets:
+  FXMicPhone:
+    type: application
+    platform: iOS
+    sources: [FXMicPhone]
+    dependencies:
+      - package: fxmic
+        product: FXMicCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.fxmic.phone
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: FXMic
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: FXMic listens to the EP-2350 through your audio adapter, hears its handle markers, and transcribes on the iPhone.
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: FXMic transcribes what you say into the mic on the iPhone.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

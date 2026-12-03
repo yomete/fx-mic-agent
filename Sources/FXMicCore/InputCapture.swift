@@ -1,3 +1,4 @@
+#if os(macOS)
 import AVFoundation
 import CoreAudio
 import Foundation
@@ -134,3 +135,4 @@ public final class InputCapture {
         }
     }
 }
+#endif

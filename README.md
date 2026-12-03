@@ -127,6 +127,29 @@ For the same protocol in typed chats ("radio check, over"), also add the optiona
 skill at https://github.com/yomete/fx-mic-agent/tree/main/amp/skills/radio-protocol to my personal skills". A
 workspace admin can add it to the workspace skills for everyone.
 
+## iPhone (prototype)
+
+`ios/FXMicPhone.xcodeproj` is a small foreground iPhone app (iOS 26) for squeeze-to-dictate with the same mic script
+and marker pack. Tap **Arm** once, then squeeze to start, release to finish, and shake while squeezing to cancel. The
+text is transcribed on the iPhone with Apple's speech model and shown with Copy and Share. The screen also shows the
+active input, its sample rate, the level, and every marker it hears, so you can test the adapter. It does not type
+into other apps, control Wispr Flow, or call Puck, and it stops when you leave the app, unplug the input, or a call
+interrupts it.
+
+Run it on your iPhone: open `ios/FXMicPhone.xcodeproj` in Xcode, select the FXMicPhone target, and under Signing &
+Capabilities pick your team (a free Apple ID works). If Xcode says the bundle identifier is taken, change
+`dev.fxmic.phone` to something of your own. Connect the iPhone, choose it as the run destination, and press Run. The
+first time, iOS asks you to trust the developer under Settings > General > VPN & Device Management, and to turn on
+Developer Mode. The first Arm downloads the speech model for the chosen language, which needs a network connection
+once.
+
+The audio path: the mic's 3.5 mm line out into a USB-C audio adapter with a microphone input (on a Lightning iPhone,
+through Apple's USB Camera Adapter). The app picks the first input that is not the iPhone's own microphone, and warns
+when only the built-in microphone is active. The Simulator cannot transcribe; for marker tests without the mic, run
+with the launch argument `-FXMicReplay <path to a 48 kHz WAV>` and the file plays through the pipeline.
+
+To regenerate the Xcode project after adding files: `cd ios && xcodegen`.
+
 ## Settings
 
 Most settings are in the menu. The rest are `defaults write com.miguel.fxmic <key> <value>`; restart FXMic after a
@@ -205,6 +228,7 @@ pause from a release by listening. But the mic runs MicroPython and runs a `main
 Sources/FXMicCore   audio device tap, speech gate, tone detection, live dual-locale transcriber, WAV writer
 Sources/FXMic       the menu bar app: controller, toast, menu, Claude delivery, dictation key, Puck call, settings
 Sources/fxmic-cal   calibration command line tool
+ios/                the iPhone prototype (Xcode project, generated from ios/project.yml)
 firmware/           boot stub, patched-script builder inputs, recovery UF2, notes
 packs/              generated sample packs (marker-pack is the one in use)
 tools/              scripts listed above
