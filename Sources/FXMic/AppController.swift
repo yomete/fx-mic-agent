@@ -269,7 +269,8 @@ final class AppController {
         idleTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             guard let self, self.state != .idle else { return }
             let limit = self.settings.idleMinutes * 60
-            if limit > 0, self.state != .listening, !self.handleMode, Date().timeIntervalSince(self.lastActivity) > limit {   // never mid-message
+            // Dictation app mode never hangs up by itself: the mic restarts with a squeeze, and FXMic must hear it.
+            if limit > 0, !self.settings.dictationApp, self.state != .listening, !self.handleMode, Date().timeIntervalSince(self.lastActivity) > limit {   // never mid-message
                 self.disarm(reason: "Idle after \(Int(self.settings.idleMinutes)) min")
             }
         }
