@@ -69,7 +69,10 @@ public final class InputCapture {
         if let configObserver { NotificationCenter.default.removeObserver(configObserver) }
     }
 
-    public private(set) var startedAt = Date.distantPast
+    /// Set when the capture is created and again when it starts: binding the device and starting the engine post a
+    /// configuration change of their own, often before start() returns, and another app's voice call (Amp's Puck
+    /// call) then answers with one more. Without the grace from creation, each rebuild triggered the next.
+    public private(set) var startedAt = Date()
 
     public func start() throws {
         do { try engine.start() } catch { throw CaptureError.start(error) }
