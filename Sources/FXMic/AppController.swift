@@ -269,8 +269,8 @@ final class AppController {
         idleTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             guard let self, self.state != .idle else { return }
             let limit = self.settings.idleMinutes * 60
-            // Dictation app mode never hangs up by itself: the mic restarts with a squeeze, and FXMic must hear it.
-            if limit > 0, !self.settings.dictationApp, self.state != .listening, !self.handleMode, Date().timeIntervalSince(self.lastActivity) > limit {   // never mid-message
+            // Dictation app and Puck call modes never hang up by themselves: the mic restarts with a squeeze, and FXMic must hear it.
+            if limit > 0, !self.settings.dictationApp, !self.settings.puckCall, self.state != .listening, !self.handleMode, Date().timeIntervalSince(self.lastActivity) > limit {   // never mid-message
                 self.disarm(reason: "Idle after \(Int(self.settings.idleMinutes)) min")
             }
         }
@@ -324,6 +324,20 @@ final class AppController {
         // Handle markers from the mic's script: press opens the message, release sends it.
         for event in chirpEvents {
             guard case .onset(let target, _, _) = event else { continue }
+            if settings.puckCall {
+                // Puck call mode: the mic sends audio only while squeezed, so it is the call's push-to-talk.
+                // The first squeeze places the call; Puck's own turn detection answers after the release.
+                if target == "press" {
+                    lastActivity = Date()
+                    handleMode = true
+                    state = .listening
+                    DispatchQueue.main.async { self.callPuck() }
+                } else if target == "release", handleMode {
+                    handleMode = false
+                    state = .armed
+                }
+                continue
+            }
             if settings.dictationApp || DictationKey.isDown {
                 // Dictation app mode: the squeeze only holds that app's push-to-talk key. Nothing is transcribed here.
                 if target == "press" {
@@ -541,9 +555,30 @@ final class AppController {
         Log.write("tap x\(count)\(duringSpeech ? " while squeezed (ignored)" : "")")
         if duringSpeech { return }          // cancel is a shake now; the button does nothing while the handle is in
         lastActivity = Date()
+        if count > 1, settings.puckCall {
+            // Ends the Puck call but keeps listening, so the next squeeze can call again.
+            Log.write(PuckCall.end() ? "double tap: Puck call ended" : "double tap: no Puck call to end")
+            return
+        }
         if count == 1 { ClaudeApp.toggle() } else { disarm(reason: "double tap") }
     }
 
+    private func callPuck() {
+        let account = settings.puckAccount
+        switch PuckCall.start(account: account) {
+        case .calling:
+            Log.write("handle pressed: calling Puck" + (account.map { " on \($0)" } ?? ""))
+            hud.flash("Calling Puck", detail: "Talk once the call connects", tint: .blue, icon: "phone.arrow.up.right", seconds: 2)
+        case .alreadyInCall:
+            Log.write("handle pressed: talking to Puck")
+        case .appNotRunning:
+            Log.write("handle pressed: Amp app not running, no Puck call")
+            hud.flash("Amp is not running", detail: "Open the Amp app to call Puck", tint: .orange, icon: "exclamationmark.triangle", seconds: 3)
+        case .accountNotOpen:
+            Log.write("handle pressed: no Amp window for \(account ?? ""), no Puck call")
+            hud.flash("No Amp window for \(account ?? "")", detail: "Open a window on that account to call its Puck", tint: .orange, icon: "exclamationmark.triangle", seconds: 3)
+        }
+    }
 
     func newSession() {
         let folder = dispatcher.currentTarget?.cwd

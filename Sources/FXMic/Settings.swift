@@ -26,6 +26,9 @@ final class Settings {
             "dictationKey": 61,          // Right Option, Wispr Flow's push-to-talk key
             "dictationCancelKey": 53,    // Escape, Wispr Flow's dismiss key
             "dictationMaxSeconds": 300.0,
+            "puckCall": false,
+            "puckCallKey": 35,           // P; with the modifiers below, the Amp macOS app's global Call Puck shortcut
+            "puckCallModifiers": ["control", "option", "shift"],
             "iconIdle": "phone.down.fill",
             "iconArmed": "phone.fill",
             "iconListening": "phone.and.waveform.fill",
@@ -59,5 +62,11 @@ final class Settings {
     var dictationCancelKey: Int { d.integer(forKey: "dictationCancelKey") }
     /// The longest one squeeze can hold the dictation key when its release marker is never heard.
     var dictationMaxSeconds: Double { d.double(forKey: "dictationMaxSeconds") }
+    /// When on, a squeeze calls Puck in the Amp macOS app if no call is active; the mic is the call's push-to-talk.
+    var puckCall: Bool { get { d.bool(forKey: "puckCall") } set { d.set(newValue, forKey: "puckCall") } }
+    var puckCallKey: Int { d.integer(forKey: "puckCallKey") }
+    var puckCallModifiers: [String] { d.stringArray(forKey: "puckCallModifiers") ?? ["control", "option", "shift"] }
+    /// The Amp account whose Puck a squeeze calls, as shown after " — " in its window titles; nil means Amp's front window.
+    var puckAccount: String? { get { d.string(forKey: "puckAccount") } set { d.set(newValue, forKey: "puckAccount") } }
     var selectedTargetID: String? { get { d.string(forKey: "selectedTargetID") } set { d.set(newValue, forKey: "selectedTargetID") } }
 }

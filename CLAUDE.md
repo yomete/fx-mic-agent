@@ -39,6 +39,20 @@ Tell the user what you are doing at each step; steps marked HUMAN need their han
    Sent, and the words appear in Claude as the user's message. A hard shake while squeezing cancels. A tap on the
    play button with the handle released brings Claude forward.
 
+## Runbook: radio mode with Puck in Amp
+
+When the user asks to set up radio mode or Puck calls for an Amp account:
+
+1. Append the text of `amp/voice-call-instructions.md` to the account's voice call instructions (Amp settings key
+   `voice_call_instructions`), keeping any text already there. They are complete on their own.
+2. Optional, for radio talk in typed chats: add `amp/skills/radio-protocol` to the account's personal skills
+   repository (`amp skills repositories` lists it; `amp skill add <source> --target <clone>`), commit, and push after
+   the user confirms. Each account has its own repository, reachable only with that account's login, and the cached
+   clone under `~/.cache/amp/repositories/` may belong to another account: check its `origin` first.
+3. HUMAN: in the FXMic menu turn on "Squeeze calls Puck (Amp app)", pick the account under "Puck account", and in
+   the Amp app pick the mic's input device as the call microphone. Verify: a squeeze places a call on that account,
+   "radio check, over" gets a reply ending in "Over.", and two quick taps on the play button end the call.
+
 ## Hard-won rules
 
 - Never touch the mic's serial port with `mpremote`, `pyserial`, `screen`, or anything that toggles DTR/RTS: it
@@ -65,4 +79,4 @@ Tell the user what you are doing at each step; steps marked HUMAN need their han
 
 `Sources/FXMicCore` (audio, tone detection, transcription), `Sources/FXMic` (menu bar app), `Sources/fxmic-cal`
 (calibration CLI), `firmware/` (mic script builder inputs and recovery UF2), `packs/` (marker sounds), `tools/`,
-`claude/skills/fxmic` (optional inbox fallback skill), `PLAN.md` (engineering log with every dead end).
+`claude/skills/fxmic` (optional inbox fallback skill), `amp/` (radio-protocol skill and voice call instructions for Puck), `PLAN.md` (engineering log with every dead end).

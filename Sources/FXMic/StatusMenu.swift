@@ -146,6 +146,24 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let dictation = NSMenuItem(title: "Squeeze holds the dictation key (any app)", action: #selector(toggleDictation), keyEquivalent: "")
         dictation.target = self; dictation.state = Settings.shared.dictationApp ? .on : .off
         menu.addItem(dictation)
+        let puck = NSMenuItem(title: "Squeeze calls Puck (Amp app)", action: #selector(togglePuckCall), keyEquivalent: "")
+        puck.target = self; puck.state = Settings.shared.puckCall ? .on : .off
+        menu.addItem(puck)
+        if Settings.shared.puckCall {
+            let accountMenu = NSMenu()
+            let chosen = Settings.shared.puckAccount
+            var accounts = PuckCall.openAccounts()
+            if let chosen, !accounts.contains(chosen) { accounts.append(chosen) }
+            for name in [nil] + accounts.map(Optional.some) {
+                let item = NSMenuItem(title: name ?? "Amp's front window", action: #selector(selectPuckAccount(_:)), keyEquivalent: "")
+                item.target = self; item.representedObject = name ?? ""
+                item.state = name == chosen ? .on : .off
+                accountMenu.addItem(item)
+            }
+            let accountItem = NSMenuItem(title: "Puck account: \(chosen ?? "front window")", action: nil, keyEquivalent: "")
+            accountItem.submenu = accountMenu
+            menu.addItem(accountItem)
+        }
         let shake = NSMenuItem(title: "Shake to cancel", action: #selector(toggleShake), keyEquivalent: "")
         shake.target = self; shake.state = Settings.shared.shakeToCancel ? .on : .off
         menu.addItem(shake)
@@ -191,7 +209,18 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func toggleBadge() { Settings.shared.statusBadge.toggle(); refresh() }
     @objc private func toggleDictation() {
         Settings.shared.dictationApp.toggle()
+        if Settings.shared.dictationApp { Settings.shared.puckCall = false }
         Log.write("dictation app mode: \(Settings.shared.dictationApp ? "on" : "off")")
+    }
+    @objc private func togglePuckCall() {
+        Settings.shared.puckCall.toggle()
+        if Settings.shared.puckCall { Settings.shared.dictationApp = false }
+        Log.write("Puck call mode: \(Settings.shared.puckCall ? "on" : "off")")
+    }
+    @objc private func selectPuckAccount(_ sender: NSMenuItem) {
+        let name = sender.representedObject as? String ?? ""
+        Settings.shared.puckAccount = name.isEmpty ? nil : name
+        Log.write("Puck account: \(name.isEmpty ? "front window" : name)")
     }
     @objc private func toggleShake() { Settings.shared.shakeToCancel.toggle(); controller.snapshot() }
     @objc private func selectDevice(_ sender: NSMenuItem) {

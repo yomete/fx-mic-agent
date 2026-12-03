@@ -113,6 +113,36 @@ With Accessibility granted, spoken messages go to whatever Claude view is open, 
 `/fxmic` in a Claude Code session to receive messages through the file inbox at `~/.fxmic/inbox/`; the skill is in
 `claude/skills/fxmic/SKILL.md`, copy it to `~/.claude/skills/fxmic/`.
 
+### 4. Amp: talk to Puck by radio (optional)
+
+The mic can be the push-to-talk button of a voice call with Puck in the [Amp macOS app](https://ampcode.com/docs/puck#call-puck).
+Turn on "Squeeze calls Puck (Amp app)" in the FXMic menu. The first squeeze presses Amp's global Call Puck shortcut
+(`⌃⌥⇧P`), and every squeeze after that just talks: the mic sends audio only while squeezed. Two quick taps on the play
+button end the call and FXMic keeps listening. In Amp, pick the mic's input ("External Microphone" or "USB Advanced
+Audio Device") as the call's microphone. If you changed the Call Puck shortcut in Amp's App Settings, set it here too,
+for example `defaults write com.miguel.fxmic puckCallKey -int 35` (a macOS virtual key code) and
+`defaults write com.miguel.fxmic puckCallModifiers -array control option shift`.
+
+With several Amp accounts signed in, pick which one a squeeze calls under "Puck account" in the FXMic menu (or
+`defaults write com.miguel.fxmic puckAccount <name>`). The list comes from the open Amp windows, whose titles end with
+" — <account>". FXMic makes a window of that account Amp's main window before pressing the shortcut, because the
+shortcut calls Puck on the main window's account. That account needs an open window. "Amp's front window" calls
+whichever account is in front.
+
+To make Puck talk like a walkie-talkie (you end each turn with "over", Puck ends each reply with "Over.", "over and
+out" signs off), add `amp/voice-call-instructions.md` to the voice call instructions of each Amp account that you call.
+They are complete on their own. Paste this into an Amp thread on that account:
+
+```
+Add the text of https://github.com/yomete/fx-mic-claude/blob/main/amp/voice-call-instructions.md to my voice call
+instructions, keeping what is already there.
+```
+
+The `radio-protocol` skill in `amp/skills/` is optional: it gives Puck and other agents the same protocol in typed
+chats ("radio check, over"). Add it with "Add the skill at
+https://github.com/yomete/fx-mic-claude/tree/main/amp/skills/radio-protocol to my personal skills", or a workspace
+admin can add it to the workspace skills for everyone.
+
 ## Tools
 
 | tool | purpose |
@@ -157,6 +187,7 @@ firmware/           boot stub, patched-script builder inputs, recovery UF2, note
 packs/              generated sample packs (marker-pack is the one in use)
 tools/              scripts listed above
 claude/             the /fxmic skill for Claude Code
+amp/                the radio-protocol skill and voice call instructions for Puck in Amp
 PLAN.md             engineering log
 ```
 
