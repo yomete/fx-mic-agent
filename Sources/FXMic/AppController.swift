@@ -161,6 +161,7 @@ final class AppController {
             ToneTarget(name: "cancel", freqs: settings.cancelFreqs),
         ], sampleRate: sampleRate, hopSeconds: hopSeconds)
         handleMode = false
+        DictationKey.release()
         cap.onStopped = { [weak self] reason in
             DispatchQueue.main.async { self?.recover(reason: reason) }
         }
@@ -244,6 +245,7 @@ final class AppController {
         recovering = false
         capture?.stop()
         capture = nil
+        DictationKey.release()      // never leave the dictation key held once nothing can hear the release marker
         Log.write("idle" + (reason.map { ": \($0)" } ?? ""))
         state = .idle
         hud.hide()      // hanging up is silent: the menu bar handset shows the state
@@ -300,6 +302,8 @@ final class AppController {
 
     // MARK: audio pipeline (capture queue)
 
+    private var dictationDownAt = Date()
+
     private func process(_ frame: [Float]) {
         preroll.append(frame)
         if preroll.count > 20 { preroll.removeFirst() }
@@ -308,9 +312,39 @@ final class AppController {
         let toneActive = chirps?.toneActive ?? false
         let rms = Levels.rmsDb(frame)
 
+        // A release marker that never arrives must not leave the dictation key held.
+        if DictationKey.isDown, Date().timeIntervalSince(dictationDownAt) > settings.dictationMaxSeconds {
+            handleMode = false
+            state = .armed
+            DictationKey.release()
+            Log.write("dictation key up: no release marker within the time limit")
+        }
+
         // Handle markers from the mic's script: press opens the message, release sends it.
         for event in chirpEvents {
             guard case .onset(let target, _, _) = event else { continue }
+            if settings.dictationApp || DictationKey.isDown {
+                // Dictation app mode: the squeeze only holds that app's push-to-talk key. Nothing is transcribed here.
+                if target == "press" {
+                    lastActivity = Date()
+                    handleMode = true
+                    state = .listening
+                    dictationDownAt = Date()
+                    DictationKey.hold()
+                    Log.write("handle pressed: dictation key down")
+                } else if target == "cancel", handleMode, settings.shakeToCancel {
+                    handleMode = false
+                    state = .armed
+                    DictationKey.cancel()
+                    Log.write("shake: dictation dismissed")
+                } else if target == "release", handleMode {
+                    handleMode = false
+                    state = .armed
+                    DictationKey.release()
+                    Log.write("handle released: dictation key up")
+                }
+                continue
+            }
             if target == "press" {
                 lastActivity = Date()
                 if !gate.isOpen { beginUtterance() }

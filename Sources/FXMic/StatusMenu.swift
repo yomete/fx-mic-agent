@@ -143,6 +143,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         // 4. options
+        let dictation = NSMenuItem(title: "Squeeze holds the dictation key (any app)", action: #selector(toggleDictation), keyEquivalent: "")
+        dictation.target = self; dictation.state = Settings.shared.dictationApp ? .on : .off
+        menu.addItem(dictation)
         let shake = NSMenuItem(title: "Shake to cancel", action: #selector(toggleShake), keyEquivalent: "")
         shake.target = self; shake.state = Settings.shared.shakeToCancel ? .on : .off
         menu.addItem(shake)
@@ -186,6 +189,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         controller.snapshot()
     }
     @objc private func toggleBadge() { Settings.shared.statusBadge.toggle(); refresh() }
+    @objc private func toggleDictation() {
+        Settings.shared.dictationApp.toggle()
+        Log.write("dictation app mode: \(Settings.shared.dictationApp ? "on" : "off")")
+    }
     @objc private func toggleShake() { Settings.shared.shakeToCancel.toggle(); controller.snapshot() }
     @objc private func selectDevice(_ sender: NSMenuItem) {
         guard let name = sender.representedObject as? String else { return }

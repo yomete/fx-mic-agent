@@ -22,6 +22,10 @@ final class Settings {
             "composerDelivery": true,
             "shakeToCancel": true,
             "statusBadge": true,
+            "dictationApp": false,
+            "dictationKey": 61,          // Right Option, Wispr Flow's push-to-talk key
+            "dictationCancelKey": 53,    // Escape, Wispr Flow's dismiss key
+            "dictationMaxSeconds": 300.0,
             "iconIdle": "phone.down.fill",
             "iconArmed": "phone.fill",
             "iconListening": "phone.and.waveform.fill",
@@ -49,5 +53,11 @@ final class Settings {
     var statusBadge: Bool { get { d.bool(forKey: "statusBadge") } set { d.set(newValue, forKey: "statusBadge") } }
     var shakeToCancel: Bool { get { d.bool(forKey: "shakeToCancel") } set { d.set(newValue, forKey: "shakeToCancel") } }
     var composerDelivery: Bool { get { d.bool(forKey: "composerDelivery") } set { d.set(newValue, forKey: "composerDelivery") } }
+    /// When on, a squeeze holds `dictationKey` so a dictation app does the transcription and typing, in any app.
+    var dictationApp: Bool { get { d.bool(forKey: "dictationApp") } set { d.set(newValue, forKey: "dictationApp") } }
+    var dictationKey: Int { d.integer(forKey: "dictationKey") }
+    var dictationCancelKey: Int { d.integer(forKey: "dictationCancelKey") }
+    /// The longest one squeeze can hold the dictation key when its release marker is never heard.
+    var dictationMaxSeconds: Double { d.double(forKey: "dictationMaxSeconds") }
     var selectedTargetID: String? { get { d.string(forKey: "selectedTargetID") } set { d.set(newValue, forKey: "selectedTargetID") } }
 }

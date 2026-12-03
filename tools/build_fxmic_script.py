@@ -44,7 +44,7 @@ def main():
         out, err = raw_exec(fd, "f=open('/rom/main.py')\nwhile True:\n b=f.read(512)\n if not b: break\n print(b, end='')\nf.close()", 30)
         os.close(fd)
         if out is None or (err and err.strip()): sys.exit(f"could not read /rom/main.py from the mic: {err}")
-        original = out
+        original = out.replace("\r\n", "\n")     # the console returns CRLF line endings; the patch anchors use LF
     else:
         sys.exit(__doc__)
     patched = patch(original)

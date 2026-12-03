@@ -123,8 +123,11 @@ enum ComposerDelivery {
         }
         guard let sendButton else { throw Failure.noSendButton }
         guard AXUIElementPerformAction(sendButton, kAXPressAction as CFString) == .success else { throw Failure.notSent }
-        Thread.sleep(forTimeInterval: 0.3)
-        if string(composer, kAXValueAttribute).hasPrefix(text.prefix(40)) { throw Failure.notSent }
+        for _ in 0..<20 {                 // up to 2 s: the composer can take longer than 0.3 s to clear after a send
+            Thread.sleep(forTimeInterval: 0.1)
+            if !string(composer, kAXValueAttribute).hasPrefix(text.prefix(40)) { return }
+        }
+        throw Failure.notSent
     }
 
     // MARK: helpers
