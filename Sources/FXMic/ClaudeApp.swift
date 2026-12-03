@@ -11,15 +11,16 @@ enum ClaudeApp {
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first
     }
 
-    /// Brings Claude to the front; if it is already frontmost, returns to the app that was active before.
+    /// Brings Claude (or the app given, Amp in Puck call mode) to the front; if it is already frontmost, returns
+    /// to the app that was active before.
     /// Uses a launch request rather than NSRunningApplication.activate, which macOS ignores from background apps.
-    static func toggle() {
+    static func toggle(_ bundleID: String = bundleID) {
         let front = NSWorkspace.shared.frontmostApplication
         if front?.bundleIdentifier == bundleID {
             if let previous = previousApp, !previous.isTerminated, let url = previous.bundleURL {
                 bringForward(url)
             } else {
-                running?.hide()
+                front?.hide()
             }
             return
         }

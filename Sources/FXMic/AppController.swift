@@ -560,7 +560,7 @@ final class AppController {
             Log.write(PuckCall.end() ? "double tap: Puck call ended" : "double tap: no Puck call to end")
             return
         }
-        if count == 1 { ClaudeApp.toggle() } else { disarm(reason: "double tap") }
+        if count == 1 { ClaudeApp.toggle(settings.puckCall ? PuckCall.bundleID : ClaudeApp.bundleID) } else { disarm(reason: "double tap") }
     }
 
     private func callPuck() {

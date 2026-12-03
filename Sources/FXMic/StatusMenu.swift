@@ -209,11 +209,13 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func toggleBadge() { Settings.shared.statusBadge.toggle(); refresh() }
     @objc private func toggleDictation() {
         Settings.shared.dictationApp.toggle()
+        DictationKey.release()      // a mode change in the middle of a squeeze must not leave the key held
         if Settings.shared.dictationApp { Settings.shared.puckCall = false }
         Log.write("dictation app mode: \(Settings.shared.dictationApp ? "on" : "off")")
     }
     @objc private func togglePuckCall() {
         Settings.shared.puckCall.toggle()
+        DictationKey.release()
         if Settings.shared.puckCall { Settings.shared.dictationApp = false }
         Log.write("Puck call mode: \(Settings.shared.puckCall ? "on" : "off")")
     }
