@@ -569,6 +569,8 @@ final class AppController {
         case .calling:
             Log.write("handle pressed: calling Puck" + (account.map { " on \($0)" } ?? ""))
             hud.flash("Calling Puck", detail: "Talk once the call connects", tint: .blue, icon: "phone.arrow.up.right", seconds: 2)
+        case .connecting:
+            Log.write("handle pressed: Puck call still connecting, shortcut not sent again")
         case .alreadyInCall:
             Log.write("handle pressed: talking to Puck")
         case .appNotRunning:

@@ -14,18 +14,25 @@ enum PuckCall {
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first
     }
 
-    enum StartResult { case calling, alreadyInCall, appNotRunning, accountNotOpen }
+    enum StartResult { case calling, connecting, alreadyInCall, appNotRunning, accountNotOpen }
+
+    /// The shortcut is a toggle and the End Call button appears only once the call is up, so a second squeeze
+    /// while the call connects would hang it up. For this long after posting the shortcut, no other is posted.
+    private static let connectGrace: TimeInterval = 5
+    private static var shortcutPostedAt = Date.distantPast
 
     /// Posts the Call Puck shortcut when no call is active, on `account` when given (nil: Amp's main window).
     static func start(account: String?) -> StartResult {
         guard app != nil else { return .appNotRunning }
         guard endCallButton() == nil else { return .alreadyInCall }
+        guard Date().timeIntervalSince(shortcutPostedAt) > connectGrace else { return .connecting }
         if let account {
             guard let window = windows().first(where: { accountName(of: $0) == account }) else { return .accountNotOpen }
             AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
             AXUIElementPerformAction(window, kAXRaiseAction as CFString)
         }
         postShortcut()
+        shortcutPostedAt = Date()
         return .calling
     }
 
@@ -33,6 +40,7 @@ enum PuckCall {
     @discardableResult
     static func end() -> Bool {
         guard let button = endCallButton() else { return false }
+        shortcutPostedAt = .distantPast     // the call is over: the next squeeze may call again at once
         return AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
     }
 
